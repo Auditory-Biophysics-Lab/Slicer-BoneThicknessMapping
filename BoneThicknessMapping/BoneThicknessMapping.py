@@ -518,7 +518,7 @@ class BoneThicknessMappingWidget(ScriptedLoadableModuleWidget):
         self.update_status(text='Initializing execution..', progress=0)
         BoneThicknessMappingLogic.reset_view(self.CONFIG_rayCastAxis)
         BoneThicknessMappingLogic.clear_3d_view()
-        BoneThicknessMappingLogic.set_scalar_colour_bar_state(0)
+#        BoneThicknessMappingLogic.set_scalar_colour_bar_state(0)
         self.modelPolyData, self.segmentationBounds = BoneThicknessMappingLogic.process_segmentation(
             threshold_range=self.CONFIG_segmentThresholdRange,
             image=self.volumeSelector.currentNode(),
@@ -579,15 +579,15 @@ class BoneThicknessMappingWidget(ScriptedLoadableModuleWidget):
         displayNode.ScalarVisibilityOn()
         displayNode.SetScalarRangeFlag(slicer.vtkMRMLDisplayNode.UseColorNodeScalarRange)
         # update scalar bar
-        BoneThicknessMappingLogic.set_scalar_colour_bar_state(1, colourNodeId)
+        BoneThicknessMappingLogic.set_scalar_colour_bar_state(1, colourNodeId, self.modelNode)
         # reset view
         # BoneThicknessMappingLogic.reset_view(self.CONFIG_rayCastAxis)
 
     def click_toggle_scalar_bar(self, state):
         if state == 0: BoneThicknessMappingLogic.set_scalar_colour_bar_state(0)
         elif state == 2:
-            if self.displayThicknessSelector.isChecked(): BoneThicknessMappingLogic.set_scalar_colour_bar_state(1, self.thicknessColourNode)
-            elif self.displayFirstAirCellSelector.isChecked(): BoneThicknessMappingLogic.set_scalar_colour_bar_state(1, self.airCellColourNode)
+            if self.displayThicknessSelector.isChecked(): BoneThicknessMappingLogic.set_scalar_colour_bar_state(1, self.thicknessColourNode, self.modelNode)
+            elif self.displayFirstAirCellSelector.isChecked(): BoneThicknessMappingLogic.set_scalar_colour_bar_state(1, self.airCellColourNode, self.modelNode)
 
     def release_memory(self):
 
@@ -638,7 +638,7 @@ class BoneThicknessMappingLogic(ScriptedLoadableModuleLogic):
         m = slicer.app.layoutManager()
         m.setLayout(16)
         w = m.threeDWidget(0)
-        w.threeDView().lookFromViewAxis(axis)
+        w.threeDView().lookFromAxis(axis)
         w.threeDView().renderWindow().GetRenderers().GetFirstRenderer().ResetCamera()
         # c = w.threeDController()
         # for i in range(12): c.zoomIn()
@@ -931,10 +931,16 @@ class BoneThicknessMappingLogic(ScriptedLoadableModuleLogic):
         return thicknessTableNode, airCellTableNode
 
     @staticmethod
-    def set_scalar_colour_bar_state(state, color_node_id=None):
-        colorWidget = slicer.modules.colors.widgetRepresentation()
-        ctkBar = slicer.util.findChildren(colorWidget, name='VTKScalarBar')[0]
-        ctkBar.setDisplay(state)
-        if state == 0 or color_node_id is None: return
-        slicer.util.findChildren(colorWidget, 'ColorTableComboBox')[0].setCurrentNodeID(color_node_id)
-        slicer.util.findChildren(colorWidget, 'UseColorNameAsLabelCheckBox')[0].setChecked(True)
+    def set_scalar_colour_bar_state(state, color_node_id=None, displayable_node=None):
+      if state == 0 or displayable_node is None: return
+      colorLegendNode = slicer.modules.colors.logic().GetColorLegendDisplayNode(displayable_node)
+      if colorLegendNode is None:
+        colorLegendNode = slicer.modules.colors.logic().AddDefaultColorLegendDisplayNode(displayable_node)
+      colorLegendNode.UseColorNamesForLables = True
+
+#        colorWidget = slicer.modules.colors.widgetRepresentation()
+#        ctkBar = slicer.util.findChildren(colorWidget, name='VTKScalarBar')[0]
+#        ctkBar.setDisplay(state)
+#        if state == 0 or color_node_id is None: return
+#        slicer.util.findChildren(colorWidget, 'ColorTableComboBox')[0].setCurrentNodeID(color_node_id)
+#        slicer.util.findChildren(colorWidget, 'UseColorNameAsLabelCheckBox')[0].setChecked(True)
