@@ -61,7 +61,7 @@ class InterfaceTools:
         comboBox = qt.QComboBox()
         comboBox.addItems(items)
         comboBox.setFixedWidth(350)
-        comboBox.connect("currentIndexChanged(QString)", current_index_changed)
+        comboBox.connect("currentTextChanged(QString)", current_index_changed)
         box = qt.QHBoxLayout()
         box.addStretch()
         box.addWidget(comboBox)
@@ -253,7 +253,7 @@ class BoneThicknessMappingWidget(ScriptedLoadableModuleWidget):
 
         layout.addLayout(title)
         layout.addLayout(form)
-        layout.setMargin(10)
+        layout.setContentsMargins(10, 10, 10, 10)
         return layout
 
     def build_configuration_tools(self):
@@ -363,7 +363,7 @@ class BoneThicknessMappingWidget(ScriptedLoadableModuleWidget):
         comboBox.addItems([BoneThicknessMappingQuality.VERY_LOW, BoneThicknessMappingQuality.LOW, BoneThicknessMappingQuality.MEDIUM, BoneThicknessMappingQuality.HIGH, BoneThicknessMappingQuality.VERY_HIGH, BoneThicknessMappingQuality.EXTREME])
         comboBox.setCurrentIndex(2)
         comboBox.setFixedWidth(350)
-        comboBox.connect("currentIndexChanged(QString)", current_index_changed)
+        comboBox.connect("currentTextChanged(QString)", current_index_changed)
         box = qt.QHBoxLayout()
         box.addStretch()
         box.addWidget(comboBox)
@@ -376,7 +376,7 @@ class BoneThicknessMappingWidget(ScriptedLoadableModuleWidget):
         layout.addRow(group_box)
 
         layout.addRow(InterfaceTools.build_vertical_space())
-        layout.setMargin(10)
+        layout.setContentsMargins(10, 10, 10, 10)
         return self.configuration_tools
 
     def build_execution_tools(self):
@@ -404,7 +404,7 @@ class BoneThicknessMappingWidget(ScriptedLoadableModuleWidget):
         layout.addWidget(self.statusLabel)
         layout.addWidget(self.executeButton)
         layout.addLayout(box)
-        layout.setMargin(10)
+        layout.setContentsMargins(10, 10, 10, 10)
         return layout
 
     def build_result_tools(self):
